@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<title>Плейлист на телевизор — TV Player</title>
+<meta name="description" content="Отправьте свой IPTV-плейлист с телефона на телевизор с TV Player: ссылкой, текстом или файлом .m3u.">
+<style>
+  :root { --bg:#f2f3f6; --card:#ffffff; --text:#16181d; --muted:#666c77; --line:#dde0e6; --accent:#f2b705; --ok:#1f8a4c; --err:#c0392b;
+          --hero1:#1c2029; --hero2:#2e3442; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#1a1d23; --text:#eef0f3; --muted:#9aa1ac; --line:#2c3039; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+  .hero { background:linear-gradient(135deg,var(--hero1),var(--hero2)); color:#fff; padding:26px 16px 58px; text-align:center; }
+  .hero .tv { font-size:40px; line-height:1; }
+  .hero h1 { margin:10px 0 4px; font-size:24px; }
+  .hero p { margin:0; color:#c9ced8; font-size:15px; }
+  main { max-width:560px; margin:-40px auto 0; padding:0 16px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 8px 28px rgba(0,0,0,.12); }
+  label.t { display:block; font-weight:650; margin:0 0 8px; }
+  .muted { color:var(--muted); font-size:14px; }
+  input, textarea { width:100%; font:inherit; color:inherit; background:transparent; border:1.5px solid var(--line); border-radius:12px; padding:12px; outline:none; }
+  input:focus, textarea:focus { border-color:var(--accent); }
+  #code { font-size:30px; letter-spacing:8px; text-align:center; max-width:240px; font-weight:700; }
+  textarea { min-height:140px; resize:vertical; font-size:15px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .btn2 { flex:1; min-width:140px; font:inherit; font-size:15px; font-weight:600; border:1.5px solid var(--line); background:transparent; color:inherit; border-radius:12px; padding:11px; cursor:pointer; text-align:center; }
+  .btn2 input { display:none; }
+  #send { width:100%; margin-top:16px; background:var(--accent); border:0; color:#111; font:inherit; font-size:19px; font-weight:700; padding:16px; border-radius:14px; cursor:pointer; box-shadow:0 6px 18px rgba(242,183,5,.35); }
+  #send:disabled { opacity:.6; }
+  #msg { margin-top:14px; font-weight:600; min-height:1.4em; text-align:center; }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+  .gap { height:18px; }
+  h2 { font-size:19px; margin:30px 0 4px; }
+  .prov { display:flex; gap:14px; align-items:center; text-decoration:none; color:inherit; background:var(--card); border:1.5px solid var(--line);
+          border-radius:16px; padding:14px; margin-top:12px; position:relative; overflow:hidden; }
+  .prov::before { content:""; position:absolute; inset:0 auto 0 0; width:6px; background:var(--c); }
+  .logo { flex:none; width:54px; height:54px; border-radius:14px; background:var(--c); color:#fff; display:grid; place-items:center; font-weight:800; font-size:22px; }
+  .prov b { font-size:18px; display:block; }
+  .prov .price { display:inline-block; margin-top:6px; background:var(--c); color:#fff; font-weight:700; font-size:14px; padding:3px 10px; border-radius:20px; }
+  .prov .go { margin-left:auto; flex:none; font-weight:700; color:var(--c); font-size:15px; }
+  .foot { text-align:center; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="tv">📺</div>
+  <h1>Свой плейлист на телевизор</h1>
+  <p>Без набора длинных адресов пультом</p>
+</div>
+<main>
+  <div class="card">
+    <label class="t" for="code">Код с экрана телевизора</label>
+    <input id="code" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000 000">
+    <div class="gap"></div>
+    <label class="t" for="pl">Ссылка на плейлист или его текст</label>
+    <textarea id="pl" placeholder="https://…/playlist.m3u&#10;или весь текст, начиная с #EXTM3U" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="paste" class="btn2" type="button">📋 Вставить из буфера</button>
+      <label class="btn2">📁 Файл .m3u<input id="file" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain"></label>
+    </div>
+    <button id="send" type="button">Отправить на телевизор</button>
+    <div id="msg"></div>
+  </div>
+  <p class="muted" style="text-align:center">Плейлист получит только телевизор с этим кодом. Код меняется каждый раз, когда на телевизоре открывают «Свой плейлист».</p>
+
+  <h2>Нет своего плейлиста?</h2>
+  <div class="muted">Подключите один из сервисов — после регистрации вам дадут ссылку на плейлист. Вставьте её выше.</div>
+  <a class="prov" style="--c:#ff8a00" href="https://streaming-elbrus.su/partner/nezloy777" target="_blank" rel="noopener">
+    <div class="logo">Y</div>
+    <div><b>Yosso</b><span class="muted">Сотни каналов, архив передач</span><br><span class="price">50 ₽ в месяц</span></div>
+    <span class="go">Подключить ›</span>
+  </a>
+  <a class="prov" style="--c:#3d8bff" href="https://tvlider.net/welcome/signup/74dc8d7e57dc1551" target="_blank" rel="noopener">
+    <div class="logo">iL</div>
+    <div><b>iLook · Эдем</b><span class="muted">TV-Лидер: каналы и архив</span><br><span class="price">1 $ в месяц</span></div>
+    <span class="go">Подключить ›</span>
+  </a>
+  <p class="muted foot">TV Player · Android63</p>
+</main>
+<script>
+// Передача: сервис сообщений ntfy.sh, канал «a63tv-<код>». Телевизор слушает свой канал, пока открыто окно
+// «Свой плейлист»; ссылка уходит сообщением, текст плейлиста — файлом (ntfy хранит его несколько часов,
+// телевизор сразу сохраняет у себя). Роутер и наш сервер в этом не участвуют.
+const NTFY = 'https://ntfy.sh/';
+const $ = id => document.getElementById(id);
+const msg = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
+const digits = s => (s || '').replace(/\D/g, '').slice(0, 6);
+const fmt = d => d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d;
+const q = new URLSearchParams(location.search).get('c') || (location.hash.match(/\d{6}/) || [''])[0];
+if (q) $('code').value = fmt(digits(q));
+$('code').oninput = () => { $('code').value = fmt(digits($('code').value)); };
+$('paste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('pl').value = t; msg(''); } else msg('Буфер пуст', 'err'); }
+  catch (e) { msg('Браузер не даёт прочитать буфер — нажмите в поле и выберите «Вставить»', 'err'); $('pl').focus(); }
+};
+$('file').onchange = () => {
+  const f = $('file').files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { $('pl').value = r.result; msg('Файл «' + f.name + '» загружен — нажмите «Отправить»'); };
+  r.readAsText(f);
+};
+$('send').onclick = async () => {
+  const code = digits($('code').value), text = $('pl').value.trim();
+  if (code.length !== 6) { msg('Введите 6 цифр кода с экрана телевизора', 'err'); $('code').focus(); return; }
+  if (!text) { msg('Вставьте ссылку на плейлист или его текст', 'err'); $('pl').focus(); return; }
+  const isUrl = /^https?:\/\/\S+$/i.test(text);
+  if (!isUrl && !/#EXTINF|#EXTM3U/i.test(text)) { msg('Это не похоже на плейлист: нужна ссылка (http… или https…) или текст, начинающийся с #EXTM3U.', 'err'); return; }
+  if (text.length > 14 * 1024 * 1024) { msg('Плейлист слишком большой (больше 14 МБ).', 'err'); return; }
+  $('send').disabled = true; msg('Отправляю…');
+  try {
+    const r = isUrl
+      ? await fetch(NTFY + 'a63tv-' + code, { method: 'POST', headers: { 'Title': 'url' }, body: text })
+      : await fetch(NTFY + 'a63tv-' + code, { method: 'PUT', headers: { 'Filename': 'playlist.m3u' }, body: new Blob([text], { type: 'text/plain' }) });
+    if (r.ok) msg('✅ Готово! Плейлист откроется на телевизоре через пару секунд.', 'ok');
+    else msg('Не получилось отправить (ошибка ' + r.status + '). Попробуйте ещё раз.', 'err');
+  } catch (e) { msg('Нет связи. Проверьте интернет на телефоне и попробуйте ещё раз.', 'err'); }
+  $('send').disabled = false;
+};
+</script>
+</body>
+</html>
